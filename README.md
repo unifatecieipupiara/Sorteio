@@ -118,6 +118,46 @@ Sem a `urlBackend` configurada, o site funciona em **modo de teste**: gera a art
 - **Stories somem em 24 h:** acompanhe as menções durante a campanha, não só no dia do sorteio.
 - **LGPD:** o aluno aceita o uso dos dados só para o sorteio. Depois do resultado, apague ou arquive a planilha.
 
+---
+
+## Suspender e reativar (próximo sorteio)
+
+> 1ª edição: **Sorteio Black UniFatecie**, inscrições até 30/11/2026 e sorteio em 01/12/2026 (6 camisas, 3 por polo).
+
+### Suspender o site (sem apagar nada)
+
+1. No GitHub: **Settings → Pages → Build and deployment → Branch**, troque `main` por **None** e clique em **Save**.
+2. Em alguns minutos os links param de abrir (site do sorteio, página de arte e painel). O código, as imagens e o histórico continuam no repositório.
+3. **Apps Script:** pode deixar como está. Depois da data de `ENCERRAMENTO`, ele recusa novas inscrições. *Não arquive a implantação*: se arquivar, a URL muda e será preciso criar outra e colocar a nova em `urlBackend`.
+4. **Planilha (LGPD):** depois de entregar os prêmios, faça um backup (*Arquivo → Fazer download*) e apague as linhas dos alunos nas abas **Inscrições** e **Conflitos de RA**. Mantenha a **linha 1 (cabeçalho)** de cada aba.
+
+### Reativar para um novo sorteio
+
+**1. Atualize `js/config.js`:**
+
+| O que | Onde |
+|---|---|
+| Nome, chamada e selo da campanha | `campanha.titulo`, `campanha.subtitulo`, `campanha.selo` |
+| Prêmio | `campanha.premio`, `campanha.premioDetalhe` e a foto `assets/premio.jpg` (mesmo nome de arquivo) |
+| Datas | `campanha.encerramento` (formato `AAAA-MM-DDTHH:MM:SS-03:00`) e `campanha.dataSorteio` |
+| Regras | `regulamento` |
+| Perfil a marcar | `perfilInstagram` |
+| Polos e cursos (se mudarem) | `polos` e `cursos` |
+
+**2. Atualize o Apps Script** (Extensões → Apps Script, na planilha):
+- `ENCERRAMENTO` com a nova data. Se os polos mudaram, mude também `POLOS`, com os nomes **idênticos** aos de `polos` no `config.js`.
+- Confira se `CHAVE_ADMIN` continua com a **sua** senha (não `TROQUE-ESTA-CHAVE`).
+- Salve e publique: **Implantar → Gerenciar implantações → lápis → Versão: Nova versão → Implantar**. A URL continua a mesma.
+
+**3. Planilha:** confirme que as abas **Inscrições** e **Conflitos de RA** estão vazias, só com o cabeçalho. A numeração das inscrições recomeça do 1 sozinha.
+
+**4. Publique de novo:** **Settings → Pages → Branch: `main` / `(root)` → Save**. Os endereços são os mesmos:
+- Site do sorteio: `https://unifatecieipupiara.github.io/SorteioBlack/`
+- Página só de arte: `https://unifatecieipupiara.github.io/SorteioBlack/arte.html`
+- Painel do sorteio: `https://unifatecieipupiara.github.io/SorteioBlack/sorteio.html`
+
+**5. Teste antes de divulgar** (como no Passo 5): faça uma inscrição pelo celular, confira a linha na planilha, abra o painel com a chave e **apague a linha de teste**.
+
 ## Estrutura
 
 ```
