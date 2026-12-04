@@ -25,7 +25,8 @@
 
   async function carregarFontes() {
     if (!document.fonts || !document.fonts.load) return;
-    const pesos = ['500', '600', '700', '800', '900'];
+    // inclui itálicos (usados nas artes do tipo "modelo"); sem a fonte itálica, o navegador simula
+    const pesos = ['500', '600', '700', '800', '900', 'italic 600', 'italic 800'];
     try {
       await Promise.race([
         Promise.all(pesos.map((p) => document.fonts.load(`${p} 40px Montserrat`, 'ÁÉÍÓÚÇÃÕ'))),
@@ -431,8 +432,87 @@
    * @param {HTMLCanvasElement|HTMLImageElement|null} foto
    * @param {object} ajuste   { zoom, dx, dy, rot }
    */
+  // ---------- modo "modelo": arte pronta (ex.: Canva) com janela transparente para a foto ----------
+  // A foto é desenhada POR BAIXO da arte, num retângulo que pode ser levemente girado
+  // (arte.foto.rotacao, em graus). Os textos entram nas posições de arte.modelo.campos.
+  function desenharFotoModelo(ctx, A, foto, ajuste) {
+    const F = A.foto;
+    ctx.save();
+    ctx.translate(F.x, F.y);
+    ctx.rotate(((F.rotacao || 0) * Math.PI) / 180);
+    ctx.beginPath();
+    ctx.rect(-F.largura / 2, -F.altura / 2, F.largura, F.altura);
+    ctx.clip();
+    if (!foto) {
+      ctx.fillStyle = '#d6d6db';
+      ctx.fillRect(-F.largura / 2, -F.altura / 2, F.largura, F.altura);
+      ctx.fillStyle = '#5c5c63';
+      ctx.font = fonte(800, 40);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('TOQUE AQUI PARA', 0, -26);
+      ctx.fillText('ENVIAR SUA FOTO', 0, 26);
+    } else {
+      const d = dimensoesFoto(A, foto, ajuste);
+      ctx.translate(ajuste.dx, ajuste.dy);
+      ctx.rotate((ajuste.rot * Math.PI) / 180);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(foto, (-foto.width * d.escala) / 2, (-foto.height * d.escala) / 2, foto.width * d.escala, foto.height * d.escala);
+    }
+    ctx.restore();
+  }
+
+  // Campo de texto alinhado à esquerda, centralizado verticalmente em c.y, com linha de detalhe opcional
+  function desenharCampoModelo(ctx, c, dados) {
+    let texto = String(dados[c.chave] || '');
+    if (c.maiusculas) texto = texto.toUpperCase();
+    const detalhe = c.detalhe ? String(dados[c.detalhe.chave] || '') : '';
+    if (!texto && !detalhe) return;
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    let capD = 0;
+    const espaco = detalhe ? c.detalhe.espaco || 10 : 0;
+    if (detalhe) {
+      ctx.font = fonte(c.detalhe.peso, c.detalhe.tam);
+      capD = alturaMaiuscula(ctx);
+    }
+    let bloco = { linhas: [], alturaLinha: 0, tam: c.tamMax };
+    let cap = 0;
+    if (texto) {
+      bloco = ajustarBloco(ctx, texto, c.larguraMax, c.alturaMax - capD - espaco, c.tamMax, c.tamMin, c.maxLinhas || 1, c.peso);
+      ctx.font = fonte(c.peso, bloco.tam);
+      cap = alturaMaiuscula(ctx);
+    }
+    const hTexto = texto ? cap + (bloco.linhas.length - 1) * bloco.alturaLinha : 0;
+    const total = hTexto + (detalhe ? (texto ? espaco : 0) + capD : 0);
+    const topo = c.y - total / 2;
+    if (texto) {
+      ctx.font = fonte(c.peso, bloco.tam);
+      ctx.fillStyle = c.cor;
+      bloco.linhas.forEach((l, i) => ctx.fillText(l, c.x, topo + cap + i * bloco.alturaLinha));
+    }
+    if (detalhe) {
+      ctx.font = fonte(c.detalhe.peso, c.detalhe.tam);
+      ctx.fillStyle = c.detalhe.cor;
+      ctx.fillText(reticencias(ctx, detalhe, c.larguraMax), c.x, topo + hTexto + (texto ? espaco : 0) + capD);
+    }
+    ctx.restore();
+  }
+
+  function desenharModelo(ctx, config, recursos, dados, foto, ajuste) {
+    const A = config.arte;
+    ctx.clearRect(0, 0, A.largura, A.altura);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, A.largura, A.altura);
+    desenharFotoModelo(ctx, A, foto, ajuste);
+    if (recursos.modelo) ctx.drawImage(recursos.modelo, 0, 0, A.largura, A.altura);
+    (A.modelo.campos || []).forEach((c) => desenharCampoModelo(ctx, c, dados));
+  }
+
   function desenhar(ctx, config, recursos, dados, foto, ajuste) {
     const A = config.arte;
+    if (A.modelo) return desenharModelo(ctx, config, recursos, dados, foto, ajuste);
     ctx.clearRect(0, 0, A.largura, A.altura);
     if (recursos.fundo) {
       ctx.drawImage(recursos.fundo, 0, 0, A.largura, A.altura);
@@ -449,14 +529,15 @@
 
   async function preparar(config) {
     const A = config.arte;
-    const [fundo, moldura, logo] = await Promise.all([
+    const [fundo, moldura, logo, modelo] = await Promise.all([
       carregarImagem(A.fundo),
       carregarImagem(A.moldura),
       carregarImagem(A.logo),
+      carregarImagem(A.modelo && A.modelo.imagem),
       carregarFontes(),
     ]);
     cacheLayout = { chave: '', valor: null };
-    return { fundo, moldura, logo };
+    return { fundo, moldura, logo, modelo };
   }
 
   window.Arte = { preparar, desenhar, limitarAjuste };

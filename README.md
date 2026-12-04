@@ -1,4 +1,56 @@
-# Sorteio Black UniFatecie
+# Sorteios UniFatecie: polos Ipupiara-BA e Barra do Mendes-BA
+
+Sites de sorteio com arte para os stories. Cada sorteio fica numa parte do repositório:
+
+| Sorteio | Situação | Endereço (depois de renomear o repositório para **Sorteio**) |
+|---|---|---|
+| **TBT UniFatecie** (concluintes) | 🟢 atual | `https://unifatecieipupiara.github.io/Sorteio/` (leva para `tbt/`) |
+| Painel do TBT | 🟢 atual | `https://unifatecieipupiara.github.io/Sorteio/tbt/sorteio.html` |
+| Sorteio Black (alunos) | ⏸️ encerrado, guardado | `https://unifatecieipupiara.github.io/Sorteio/black.html` (painel: `sorteio.html`) |
+| Arte de estudante (sem sorteio) | sempre disponível | `https://unifatecieipupiara.github.io/Sorteio/arte.html` |
+
+O **endereço principal** (`index.html`) redireciona para o sorteio atual. No próximo sorteio, troque o destino nas duas linhas indicadas dentro de `index.html`.
+
+---
+
+# TBT UniFatecie (concluintes)
+
+**Como funciona:** só participa quem está no **pré-cadastro de concluintes** (lista colada na planilha).
+1. O concluinte digita o **nome completo** e escolhe o **curso que concluiu**. A lista de cursos vem do próprio pré-cadastro, separada em Graduação e Pós-Graduação.
+2. O site confere na planilha. Ele ignora acentos e maiúsculas e aceita quem omite ou acrescenta nomes do meio, mas o **primeiro e o último nome** e o **curso** precisam bater. Quem não bate vê uma mensagem para conferir o nome ou falar com o polo, e a tentativa fica na aba **Não encontrados**.
+3. Confirmado, o concluinte envia a foto e recebe a **arte TBT** (o modelo do Canva) com a foto, o nome e o curso do pré-cadastro, mais a linha "Graduação • Concluído em 2019".
+4. Ao gerar a arte, a participação é registrada com um **número de inscrição**. Vale **uma participação por pessoa**, mesmo que ela tenha concluído mais de um curso.
+5. Para valer, o concluinte posta nos stories marcando **@unifatecie.ipupiara**, até **sexta, 11/12/2026, às 23h59**. **Sorteio e matrícula: 12/12/2026.** Prêmio: **1 curso de Pós-Graduação à escolha, exceto Engenharia de Segurança do Trabalho**.
+
+### Configurar o TBT (passo a passo)
+
+1. **Planilha nova** (não use a do Black): [sheets.new](https://sheets.new) → *Extensões → Apps Script* → cole todo o [`apps-script/TBT.gs`](apps-script/TBT.gs).
+2. Troque a `CHAVE_ADMIN` (senha do painel). O `ENCERRAMENTO` já está em 11/12/2026 às 23h59.
+3. Salve, escolha a função **`configurar`** e clique em **Executar** (autorize). Ela cria as abas **Pré-cadastro**, **Inscrições** e **Não encontrados**.
+4. **Cole a lista de concluintes** na aba **Pré-cadastro**, a partir da linha 2:
+
+   | Nome | Curso | Tipo | Conclusão | Polo |
+   |---|---|---|---|---|
+   | Maria Aparecida da Silva | Pedagogia | Graduação | 2019 | Polo Ipupiara-BA |
+   | Ana Lúcia Gonçalves | Neuropsicopedagogia Clínica e Institucional | Pós-Graduação | 15/03/2023 | Polo Barra do Mendes-BA |
+
+   - **Nome:** completo, como no diploma. **Curso:** escreva sempre igual para o mesmo curso, porque é o texto que aparece na lista e na arte.
+   - **Tipo:** "Graduação" ou "Pós-Graduação". Se ficar vazio, vale Graduação, a não ser que o curso comece com MBA/Especialização.
+   - **Conclusão:** ano ou data (a arte mostra só o ano; se vazio, a arte mostra só o tipo). **Polo:** opcional, serve para o filtro do painel.
+   - Quem concluiu dois cursos pode ter duas linhas. Ele escolhe qual curso vai na arte, e continua valendo uma participação só.
+   - Pode acrescentar concluintes a qualquer momento. O site lê a lista na hora.
+5. **Implantar → Nova implantação → App da Web** (Executar como: **Eu** · Quem pode acessar: **Qualquer pessoa**) → copie a URL `/exec` → cole em `tbt/config.js` → `urlBackend`. Se preferir, me mande a URL que eu coloco.
+6. Teste: participe com um nome da lista, confira a linha em **Inscrições**, abra o painel (`tbt/sorteio.html`) com a chave e **apague a linha de teste**.
+
+**Arquivos do TBT:** `tbt/index.html` (site), `tbt/app.js` (fluxo), `tbt/config.js` (textos, datas, regulamento e posições na arte), `tbt/modelo.webp` (arte do Canva com a área da foto transparente), `tbt/exemplo.jpg` (arte de exemplo da tela inicial), `tbt/sorteio.html` (painel, mostra o nº de inscrição) e `apps-script/TBT.gs`.
+
+> **Arte em melhor qualidade:** o modelo recebido tem 900×1600 e é ampliado para 1080×1920. Se puder, exporte do Canva em **1080×1920**, sem os textos "Insira aqui sua foto", "Seu nome" e "Seu curso", e com a área da foto transparente (PNG).
+
+---
+
+# Sorteio Black UniFatecie (encerrado, guardado para reaproveitar)
+
+Página: `black.html` · painel: `sorteio.html` · configurações: `js/config.js` · backend: `apps-script/Codigo.gs`.
 
 Site para o sorteio entre os alunos dos polos. O aluno:
 
@@ -7,7 +59,7 @@ Site para o sorteio entre os alunos dos polos. O aluno:
 3. **Recebe a arte pronta** no formato stories (1080×1920) com a foto, “ESTUDANTE DE <CURSO>”, nome, polo e o logo. O aluno **concorre com o próprio RA**.
 4. **Compartilha nos stories** direto pelo botão do celular e marca o seu perfil.
 
-**Página só de arte (`arte.html`):** para quem quer apenas a arte, sem participar do sorteio. Pede só nome, curso e foto (ou, marcando **Pós-Graduação**, o nome da especialização, digitado livremente: a arte mostra “ESPECIALIZAÇÃO EM …”, texto configurável em `arte.textos.rotuloPos`), não mostra o polo na arte e **não salva nada** (não fala com a planilha). Endereço: `https://unifatecieipupiara.github.io/SorteioBlack/arte.html`.
+**Página só de arte (`arte.html`):** para quem quer apenas a arte, sem participar do sorteio. Pede só nome, curso e foto (ou, marcando **Pós-Graduação**, o nome da especialização, digitado livremente: a arte mostra “ESPECIALIZAÇÃO EM …”, texto configurável em `arte.textos.rotuloPos`), não mostra o polo na arte e **não salva nada** (não fala com a planilha). Endereço: `https://unifatecieipupiara.github.io/Sorteio/arte.html`.
 
 As inscrições ficam numa **planilha do Google** (um RA = uma inscrição). No dia, o **painel do sorteio** (`sorteio.html`) sorteia com animação, e dá para usar numa live.
 
@@ -87,8 +139,8 @@ O site é só HTML, CSS e JS, então não precisa de servidor.
 2. No GitHub: **Settings → Pages**.
 3. Em *Build and deployment*: **Source: Deploy from a branch** → Branch: **`main`** → pasta **`/ (root)`** → **Save**.
 4. Em 1 ou 2 minutos o site fica no ar em:
-   **https://unifatecieipupiara.github.io/SorteioBlack/**
-   e o painel em **https://unifatecieipupiara.github.io/SorteioBlack/sorteio.html**
+   **https://unifatecieipupiara.github.io/Sorteio/black.html**
+   e o painel em **https://unifatecieipupiara.github.io/Sorteio/sorteio.html**
 
 A cada alteração enviada ao `main`, o site se atualiza sozinho. O código não guarda senhas: a chave do painel fica só no Apps Script.
 
@@ -152,25 +204,28 @@ Sem a `urlBackend` configurada, o site funciona em **modo de teste**: gera a art
 **3. Planilha:** confirme que as abas **Inscrições** e **Conflitos de RA** estão vazias, só com o cabeçalho. A numeração das inscrições recomeça do 1 sozinha.
 
 **4. Publique de novo:** **Settings → Pages → Branch: `main` / `(root)` → Save**. Os endereços são os mesmos:
-- Site do sorteio: `https://unifatecieipupiara.github.io/SorteioBlack/`
-- Página só de arte: `https://unifatecieipupiara.github.io/SorteioBlack/arte.html`
-- Painel do sorteio: `https://unifatecieipupiara.github.io/SorteioBlack/sorteio.html`
+- Endereço principal (leva ao sorteio atual): `https://unifatecieipupiara.github.io/Sorteio/`
+- Página só de arte: `https://unifatecieipupiara.github.io/Sorteio/arte.html`
+- Sorteio Black: `https://unifatecieipupiara.github.io/Sorteio/black.html` (painel `sorteio.html`) · TBT: `.../Sorteio/tbt/` (painel `tbt/sorteio.html`)
 
 **5. Teste antes de divulgar** (como no Passo 5): faça uma inscrição pelo celular, confira a linha na planilha, abra o painel com a chave e **apague a linha de teste**.
 
 ## Estrutura
 
 ```
-index.html            Site do aluno (inscrição no sorteio)
+index.html            Endereço principal: redireciona para o sorteio atual
+black.html            Sorteio Black: site do aluno (inscrição)
+tbt/                  Sorteio TBT (site, painel, config, arte-modelo)
+apps-script/TBT.gs    Backend do TBT (planilha própria)
 arte.html             Página só de arte (sem polo, sem salvar)
-sorteio.html          Painel do sorteio (organizador)
+sorteio.html          Painel do Sorteio Black (organizador)
 css/style.css         Visual do site
 css/sorteio.css       Visual do painel
-js/config.js          ← TODAS as configurações
-js/arte.js            Desenho da arte (canvas)
-js/app.js             Fluxo do site (formulário, foto, envio, compartilhar)
+js/config.js          Configurações do Sorteio Black e da página de arte
+js/arte.js            Desenho da arte (canvas), usado por todos os sorteios
+js/app.js             Fluxo do Sorteio Black
 js/arte-livre.js      Fluxo da página só de arte
-js/sorteio.js         Lógica do painel
-apps-script/Codigo.gs Backend da planilha (colar no Apps Script)
+js/sorteio.js         Lógica do painel (Black e TBT)
+apps-script/Codigo.gs Backend do Sorteio Black
 assets/               logo.png, fundo.png, moldura.png
 ```

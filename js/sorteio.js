@@ -4,7 +4,7 @@
 
   const C = window.CONFIG;
   const $ = (s) => document.querySelector(s);
-  const CHAVE_SESSAO = 'sorteioblack:chave';
+  const CHAVE_SESSAO = 'sorteio:chave:' + location.pathname; // uma chave por sorteio
 
   let participantes = [];
   const vencedores = [];
@@ -22,6 +22,12 @@
     return x % n;
   }
 
+  // O que aparece grande no palco: RA (Sorteio Black) ou número de inscrição (CONFIG.sorteio.exibir = 'numero')
+  const PELO_NUMERO = !!(C.sorteio && C.sorteio.exibir === 'numero');
+  const num = (n) => String(n || 0).padStart(4, '0');
+  const rotuloDe = (p) => (PELO_NUMERO ? num(p.numero) : String(p.ra));
+  const idDe = (p) => (p.ra ? 'ra:' + p.ra : 'n:' + p.numero);
+  const juntar = (partes) => partes.filter(Boolean).join(' • ');
 
   function texto(tag, classe, conteudo) {
     const el = document.createElement(tag);
@@ -45,18 +51,21 @@
       definirParticipantes(r.participantes || []);
       msg.textContent = `${participantes.length} inscrições carregadas às ${new Date().toLocaleTimeString('pt-BR')}.`;
     } catch (e) {
-      msg.textContent = 'Erro de conexão com a planilha. Confira a URL em js/config.js.';
+      msg.textContent = 'Erro de conexão com a planilha. Confira a URL (urlBackend) no config.js deste sorteio.';
     }
   }
 
   function exemplo() {
     const nomes = ['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Diego Alves', 'Elaine Rocha', 'Felipe Santos', 'Gabriela Nunes', 'Heitor Costa', 'Isabela Ramos', 'João Pedro Silva', 'Larissa Melo', 'Marcos Vinícius', 'Natália Freitas', 'Otávio Prado', 'Paula Teixeira'];
+    const polos = C.polos && C.polos.length ? C.polos : [''];
+    let cursos = C.cursos && C.cursos.length ? C.cursos : (C.cursosDemo || []).map((c) => c.curso);
+    if (!cursos.length) cursos = ['Pedagogia', 'Administração'];
     const lista = nomes.map((nome, i) => ({
       numero: i + 1,
       nome,
-      ra: String(104210 + i * 7919).padStart(6, '0'),
-      polo: C.polos[i % C.polos.length],
-      curso: C.cursos[(i * 3) % C.cursos.length],
+      ra: PELO_NUMERO ? '' : String(104210 + i * 7919).padStart(6, '0'),
+      polo: polos[i % polos.length],
+      curso: cursos[(i * 3) % cursos.length],
       instagram: nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '.'),
       data: '',
     }));
@@ -70,7 +79,7 @@
     const atual = sel.value;
     sel.innerHTML = '';
     sel.appendChild(new Option('Todos os polos', ''));
-    const polos = Array.from(new Set(participantes.map((p) => p.polo).concat(C.polos)));
+    const polos = Array.from(new Set(participantes.map((p) => p.polo).concat(C.polos || []))).filter(Boolean);
     polos.forEach((p) => sel.appendChild(new Option(p, p)));
     sel.value = polos.includes(atual) ? atual : '';
     $('#filtros').hidden = false;
@@ -83,7 +92,7 @@
   function ajustarTamanhoRA() {
     const el = $('#palco-numero');
     if (!participantes.length || $('#palco').hidden) return;
-    const maior = participantes.reduce((m, p) => Math.max(m, String(p.ra).length), 4);
+    const maior = participantes.reduce((m, p) => Math.max(m, rotuloDe(p).length), 4);
     const atual = el.textContent;
     el.style.fontSize = '';
     el.textContent = '0'.repeat(maior);
@@ -98,15 +107,17 @@
   function elegiveis() {
     const polo = $('#filtro-polo').value;
     const semRepetir = $('#sem-repetir').checked;
-    const ganhadores = new Set(vencedores.map((v) => v.ra));
-    return participantes.filter((p) => (!polo || p.polo === polo) && !(semRepetir && ganhadores.has(p.ra)));
+    const ganhadores = new Set(vencedores.map(idDe));
+    return participantes.filter((p) => (!polo || p.polo === polo) && !(semRepetir && ganhadores.has(idDe(p))));
   }
 
   function atualizarContagem() {
     const box = $('#contagem');
     box.innerHTML = '';
     const porPolo = {};
-    participantes.forEach((p) => (porPolo[p.polo] = (porPolo[p.polo] || 0) + 1));
+    participantes.forEach((p) => {
+      if (p.polo) porPolo[p.polo] = (porPolo[p.polo] || 0) + 1;
+    });
     const chip = (rotulo, valor) => {
       const s = texto('span');
       s.append(rotulo + ': ');
@@ -120,9 +131,9 @@
 
   // ---------- sorteio ----------
   function mostrarNoPalco(p, revelado) {
-    $('#palco-numero').textContent = p.ra;
+    $('#palco-numero').textContent = rotuloDe(p);
     $('#palco-nome').textContent = p.nome;
-    $('#palco-info').textContent = revelado ? `${p.polo} • ${p.curso} • @${p.instagram}` : p.polo;
+    $('#palco-info').textContent = revelado ? juntar([p.polo, p.curso, '@' + p.instagram]) : p.polo || p.curso;
   }
 
   function sortear() {
@@ -174,9 +185,9 @@
     ol.innerHTML = '';
     vencedores.forEach((v) => {
       const li = document.createElement('li');
-      li.appendChild(texto('div', 'nome', `RA ${v.ra} — ${v.nome}`));
+      li.appendChild(texto('div', 'nome', (PELO_NUMERO ? `#${num(v.numero)}` : `RA ${v.ra}`) + ` — ${v.nome}`));
       const det = texto('div', 'det');
-      det.append(`${v.polo} • ${v.curso} • `);
+      det.append(juntar([v.polo, v.curso]) + ' • ');
       const a = texto('a', '', '@' + v.instagram);
       a.href = 'https://instagram.com/' + encodeURIComponent(v.instagram);
       a.target = '_blank';
@@ -239,7 +250,7 @@
   function iniciar() {
     $('#titulo').textContent = C.campanha.titulo;
     if (!C.urlBackend) {
-      $('#msg-acesso').textContent = 'A URL da planilha ainda não foi configurada em js/config.js.';
+      $('#msg-acesso').textContent = 'A URL da planilha (urlBackend) ainda não foi configurada no config.js deste sorteio.';
       $('#btn-exemplo').hidden = false;
     }
     try {
