@@ -472,9 +472,12 @@
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     let capD = 0;
+    let det = null;
     const espaco = detalhe ? c.detalhe.espaco || 10 : 0;
     if (detalhe) {
-      ctx.font = fonte(c.detalhe.peso, c.detalhe.tam);
+      // a linha de detalhe diminui a letra até caber (só corta com "…" se nem no mínimo couber)
+      det = ajustarLinha(ctx, detalhe, c.larguraMax, c.detalhe.tam, c.detalhe.tamMin || Math.round(c.detalhe.tam * 0.75), c.detalhe.peso);
+      ctx.font = fonte(c.detalhe.peso, det.tam);
       capD = alturaMaiuscula(ctx);
     }
     let bloco = { linhas: [], alturaLinha: 0, tam: c.tamMax };
@@ -492,10 +495,10 @@
       ctx.fillStyle = c.cor;
       bloco.linhas.forEach((l, i) => ctx.fillText(l, c.x, topo + cap + i * bloco.alturaLinha));
     }
-    if (detalhe) {
-      ctx.font = fonte(c.detalhe.peso, c.detalhe.tam);
+    if (det) {
+      ctx.font = fonte(c.detalhe.peso, det.tam);
       ctx.fillStyle = c.detalhe.cor;
-      ctx.fillText(reticencias(ctx, detalhe, c.larguraMax), c.x, topo + hTexto + (texto ? espaco : 0) + capD);
+      ctx.fillText(det.texto, c.x, topo + hTexto + (texto ? espaco : 0) + capD);
     }
     ctx.restore();
   }

@@ -51,10 +51,10 @@ window.CONFIG = {
       campos: [
         // Barra "Seu nome"
         { chave: 'nome', x: 346, y: 1414, larguraMax: 508, alturaMax: 84, tamMax: 46, tamMin: 26, maxLinhas: 1, peso: 'italic 800', cor: '#262626' },
-        // Barra "Seu curso" + linha de detalhe (Graduação/Pós-Graduação • ano de conclusão)
+        // Barra "Seu curso" + linha de detalhe (Graduação/Pós-Graduação • Concluído em MM/AAAA)
         {
           chave: 'curso', x: 364, y: 1537, larguraMax: 490, alturaMax: 98, tamMax: 40, tamMin: 22, maxLinhas: 2, peso: 'italic 800', cor: '#262626',
-          detalhe: { chave: 'detalhe', tam: 24, peso: 'italic 600', cor: '#555555', espaco: 12 },
+          detalhe: { chave: 'detalhe', tam: 24, tamMin: 18, peso: 'italic 600', cor: '#555555', espaco: 12 },
         },
       ],
     },

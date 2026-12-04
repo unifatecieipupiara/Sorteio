@@ -117,7 +117,7 @@
   async function verificar(dados) {
     if (!C.urlBackend) {
       const c = (C.cursosDemo || []).find((x) => x.curso === dados.curso) || { tipo: 'Graduação' };
-      return { ok: true, demo: true, nome: dados.nome, curso: dados.curso, tipo: c.tipo, conclusao: '2020' };
+      return { ok: true, demo: true, nome: dados.nome, curso: dados.curso, tipo: c.tipo, conclusao: '06/2020' };
     }
     return chamar('POST', { acao: 'verificar', nome: dados.nome, curso: dados.curso });
   }

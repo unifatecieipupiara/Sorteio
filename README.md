@@ -18,7 +18,7 @@ O **endereço principal** (`index.html`) redireciona para o sorteio atual. No pr
 **Como funciona:** só participa quem está no **pré-cadastro de concluintes** (lista colada na planilha).
 1. O concluinte digita o **nome completo** e escolhe o **curso que concluiu**. A lista de cursos vem do próprio pré-cadastro, separada em Graduação e Pós-Graduação.
 2. O site confere na planilha. Ele ignora acentos e maiúsculas e aceita quem omite ou acrescenta nomes do meio, mas o **primeiro e o último nome** e o **curso** precisam bater. Quem não bate vê uma mensagem para conferir o nome ou falar com o polo, e a tentativa fica na aba **Não encontrados**.
-3. Confirmado, o concluinte envia a foto e recebe a **arte TBT** (o modelo do Canva) com a foto, o nome e o curso do pré-cadastro, mais a linha "Graduação • Concluído em 2019".
+3. Confirmado, o concluinte envia a foto e recebe a **arte TBT** (o modelo do Canva) com a foto, o nome e o curso do pré-cadastro, mais a linha "Graduação • Concluído em 05/2026" (mês/ano).
 4. Ao gerar a arte, a participação é registrada com um **número de inscrição**. Vale **uma participação por pessoa**, mesmo que ela tenha concluído mais de um curso.
 5. Para valer, o concluinte posta nos stories marcando **@unifatecie.ipupiara**, até **sexta, 11/12/2026, às 23h59**. **Sorteio e matrícula: 12/12/2026.** Prêmio: **1 curso de Pós-Graduação à escolha, exceto Engenharia de Segurança do Trabalho**.
 
@@ -36,7 +36,7 @@ O **endereço principal** (`index.html`) redireciona para o sorteio atual. No pr
 
    - **Nome:** completo, como no diploma. **Curso:** escreva sempre igual para o mesmo curso, porque é o texto que aparece na lista e na arte.
    - **Tipo:** "Graduação" ou "Pós-Graduação". Se ficar vazio, vale Graduação, a não ser que o curso comece com MBA/Especialização.
-   - **Conclusão:** ano ou data (a arte mostra só o ano; se vazio, a arte mostra só o tipo). **Polo:** opcional, serve para o filtro do painel.
+   - **Conclusão:** data (dd/mm/aaaa) ou mês/ano. A arte mostra **mês/ano**, por exemplo "Concluído em 05/2026". Se ficar vazio, a arte mostra só o tipo. **Polo:** opcional, serve para o filtro do painel.
    - Quem concluiu dois cursos pode ter duas linhas. Ele escolhe qual curso vai na arte, e continua valendo uma participação só.
    - Pode acrescentar concluintes a qualquer momento. O site lê a lista na hora.
 5. **Implantar → Nova implantação → App da Web** (Executar como: **Eu** · Quem pode acessar: **Qualquer pessoa**) → copie a URL `/exec` → cole em `tbt/config.js` → `urlBackend`. Se preferir, me mande a URL que eu coloco.

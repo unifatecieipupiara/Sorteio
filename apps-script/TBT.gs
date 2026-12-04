@@ -4,7 +4,8 @@
  *
  * Abas (criadas pela função "configurar"):
  *  - "Pré-cadastro": VOCÊ cola a lista de concluintes a partir da linha 2:
- *        Nome | Curso | Tipo (Graduação ou Pós-Graduação) | Conclusão (ano ou data) | Polo
+ *        Nome | Curso | Tipo (Graduação ou Pós-Graduação) | Conclusão (data ou mês/ano) | Polo
+ *        A arte mostra a conclusão como mês/ano (ex.: "Concluído em 05/2026").
  *  - "Inscrições": preenchida pelo site (quem gerou a arte)
  *  - "Não encontrados": tentativas em que o nome/curso não bateu com o pré-cadastro
  *
@@ -146,7 +147,7 @@ function lerPreCadastro() {
     var l = valores[k];
     var nome = limpar(l[cN], 120), curso = limpar(l[cC], 120);
     if (!nome || !curso) continue;
-    lista.push({ nome: nome, curso: curso, tipo: tipoPadrao(l[cT], curso), conclusao: anoConclusao(l[cD]), polo: limpar(l[cP] || '', 80) });
+    lista.push({ nome: nome, curso: curso, tipo: tipoPadrao(l[cT], curso), conclusao: conclusaoMesAno(l[cD]), polo: limpar(l[cP] || '', 80) });
   }
   return lista;
 }
@@ -238,9 +239,17 @@ function tipoPadrao(tipo, curso) {
   return 'Graduação';
 }
 
-function anoConclusao(v) {
-  if (v instanceof Date) return String(v.getFullYear());
-  var m = String(v == null ? '' : v).match(/(19|20)\d{2}/);
+// Conclusão como "MM/AAAA" (mês e ano). Aceita data da planilha, "dd/mm/aaaa", "mm/aaaa" ou só o ano.
+function conclusaoMesAno(v) {
+  if (Object.prototype.toString.call(v) === '[object Date]' && !isNaN(v)) {
+    return Utilities.formatDate(v, Session.getScriptTimeZone(), 'MM/yyyy');
+  }
+  var s = String(v == null ? '' : v);
+  var m = s.match(/\b(\d{1,2})\/(\d{1,2})\/((?:19|20)\d{2})\b/); // dd/mm/aaaa
+  if (m) return ('0' + m[2]).slice(-2) + '/' + m[3];
+  m = s.match(/\b(\d{1,2})[\/\-]((?:19|20)\d{2})\b/); // mm/aaaa
+  if (m) return ('0' + m[1]).slice(-2) + '/' + m[2];
+  m = s.match(/(19|20)\d{2}/); // só o ano
   return m ? m[0] : '';
 }
 
