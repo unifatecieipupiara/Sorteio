@@ -27,7 +27,7 @@ var CONFIG = {
 var CABECALHO = ['Nº inscrição', 'Data/hora', 'Nome', 'RA', 'Polo', 'Curso', 'Instagram'];
 var ABA_CONFLITOS = 'Conflitos de RA';
 var CABECALHO_CONFLITOS = ['Data/hora', 'Nome digitado', 'RA', 'Polo', 'Curso', 'Instagram', 'Nome já cadastrado neste RA'];
-var CHAVE_PADRAO = 'TROQUE-ESTA-CHAVE';
+var CHAVE_PADRAO = 'TROQUE-' + 'ESTA-CHAVE'; // escrito em partes de propósito: "substituir tudo" não altera esta linha
 var COL = { NUMERO: 0, DATA: 1, NOME: 2, RA: 3, POLO: 4, CURSO: 5, INSTAGRAM: 6 };
 
 // ------------------------------------------------------------------

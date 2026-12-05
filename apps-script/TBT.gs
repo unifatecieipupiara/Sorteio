@@ -23,7 +23,7 @@ var CONFIG = {
   ENCERRAMENTO: '2026-12-11T23:59:00-03:00',
 };
 
-var CHAVE_PADRAO = 'TROQUE-ESTA-CHAVE';
+var CHAVE_PADRAO = 'TROQUE-' + 'ESTA-CHAVE'; // escrito em partes de propósito: "substituir tudo" não altera esta linha
 var ABA_PRE = 'Pré-cadastro';
 var ABA_INSC = 'Inscrições';
 var ABA_NAO = 'Não encontrados';
@@ -52,7 +52,18 @@ function doPost(e) {
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
-  if (p.acao === 'cursos') return responder({ ok: true, cursos: listarCursos() });
+  if (p.acao === 'cursos') {
+    var cursos = listarCursos();
+    var resposta = { ok: true, cursos: cursos };
+    if (!cursos.length) {
+      // ajuda a achar o problema: mostra a planilha ligada a este script e as abas que ela tem
+      var planilha = SpreadsheetApp.getActiveSpreadsheet();
+      resposta.aviso = 'Nenhum concluinte encontrado. Cole a lista na aba "' + ABA_PRE + '" desta planilha (cabeçalho na linha 1).';
+      resposta.planilha = planilha.getName();
+      resposta.abas = planilha.getSheets().map(function (a) { return a.getName() + ' (' + a.getLastRow() + ' linhas)'; });
+    }
+    return responder(resposta);
+  }
   if (p.acao === 'listar') {
     if (CONFIG.CHAVE_ADMIN === CHAVE_PADRAO) {
       return responder({ ok: false, erro: 'Defina a CHAVE_ADMIN no código do Apps Script antes de usar o painel.' });
@@ -127,8 +138,23 @@ function inscrever(d) {
 // ------------------------------------------------------------------
 // Pré-cadastro
 // ------------------------------------------------------------------
-function lerPreCadastro() {
+// Aba com a lista: "Pré-cadastro" ou, se ela estiver vazia, outra aba cujo cabeçalho tenha "Curso"
+// (ex.: a lista importada como aba nova, "pre-cadastro-tbt")
+function abaDaLista() {
   var aba = obterAba(ABA_PRE, CAB_PRE);
+  if (aba.getLastRow() >= 2) return aba;
+  var abas = SpreadsheetApp.getActiveSpreadsheet().getSheets();
+  for (var i = 0; i < abas.length; i++) {
+    var a = abas[i], nome = a.getName();
+    if (nome === ABA_PRE || nome === ABA_INSC || nome === ABA_NAO || a.getLastRow() < 2) continue;
+    var cab = a.getRange(1, 1, 1, Math.max(a.getLastColumn(), 1)).getValues()[0].map(function (c) { return norm(c); });
+    if (cab.some(function (c) { return c.indexOf('curso') === 0; })) return a;
+  }
+  return aba;
+}
+
+function lerPreCadastro() {
+  var aba = abaDaLista();
   var ultima = aba.getLastRow();
   if (ultima < 2) return [];
   var ncol = Math.max(aba.getLastColumn(), CAB_PRE.length);
