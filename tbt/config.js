@@ -4,7 +4,7 @@
 window.CONFIG = {
   // URL do Google Apps Script do TBT (termina com /exec). Planilha própria do TBT.
   // Enquanto estiver vazio, o site roda em "modo de teste" e NÃO confere nem salva nada.
-  urlBackend: '',
+  urlBackend: 'https://script.google.com/macros/s/AKfycbzn5vNCMpJC5VRtd7lpwAuCowmcXq6FaEAIvwkla6a_4XvD95xphrx1jkcnTw7AI4tIWw/exec',
 
   campanha: {
     selo: 'Exclusivo para concluintes dos polos Ipupiara-BA e Barra do Mendes-BA',
